@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Raleway', sans-serif;
+    color: #333333;
+    background-color: #fff;
+  }
+  h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-block bg-jetPrimary hover:bg-yellow-700 text-white px-6 py-3 rounded transition-all duration-300 font-raleway font-medium tracking-wide;
+  }
+  .btn-outline {
+    @apply inline-block border border-white text-white hover:bg-white hover:text-jetGray px-6 py-3 rounded transition-all duration-300 font-raleway font-medium tracking-wide;
+  }
+  .section-title {
+    @apply text-3xl md:text-4xl font-playfair font-semibold text-jetGray;
+  }
+  .section-subtitle {
+    @apply text-sm font-raleway font-medium tracking-[0.2em] uppercase text-jetPrimary;
+  }
+}
+
+/* Navbar scroll effect */
+.header-scrolled {
+  box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+
+/* Hero section */
+.hero-overlay {
+  background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.5) 100%);
+}
+
+/* Tour card hover */
+.tour-card:hover .tour-card-overlay {
+  opacity: 1;
+}
+
+/* Smooth image zoom */
+.img-zoom {
+  overflow: hidden;
+}
+.img-zoom img {
+  transition: transform 0.6s ease;
+}
+.img-zoom:hover img {
+  transform: scale(1.05);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #C8902A;
+  border-radius: 3px;
+}

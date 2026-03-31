@@ -1,0 +1,658 @@
+import { useState, useEffect } from "react";
+
+// ─── Image imports ────────────────────────────────────────────────────────────
+// All images are inside: src/assets/images/tours/courtyards-verandahs/
+import headBanner    from "../assets/images/tours/courtyards-verandahs/headBanner-01-scaled-imh.jpg";
+import imager01      from "../assets/images/tours/courtyards-verandahs/imagers-01.jpg";
+import imager02      from "../assets/images/tours/courtyards-verandahs/imagers-02.jpg";
+import imager03      from "../assets/images/tours/courtyards-verandahs/imagers-03.jpg";
+import imager04      from "../assets/images/tours/courtyards-verandahs/imagers-04.jpg";
+import imager05      from "../assets/images/tours/courtyards-verandahs/imagers-05.jpg";
+import imager06      from "../assets/images/tours/courtyards-verandahs/imagers-06.jpg";
+import imager07      from "../assets/images/tours/courtyards-verandahs/imagers-07.jpg";
+import imager08      from "../assets/images/tours/courtyards-verandahs/imagers-08.jpg";
+import sigiriya      from "../assets/images/tours/courtyards-verandahs/sigiriya-01-1-scaled.jpg";
+import colomboMuseum from "../assets/images/tours/courtyards-verandahs/Colombo-National-Museum.jpg";
+import demodaraBridge from "../assets/images/tours/courtyards-verandahs/Demodara-Bridge.jpg";
+import speakerImg    from "../assets/images/tours/courtyards-verandahs/Speaker-80x80-2.jpg";
+import day1Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-01.jpg";
+import day2Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-02.jpg";
+import day3Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-03.jpg";
+import day4Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-04.jpg";
+import day5Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-05.jpg";
+import day6Img       from "../assets/images/tours/courtyards-verandahs/Untitled-1-06.jpg";
+import day7Img       from "../assets/images/tours/courtyards-verandahs/Untitled-7.jpg";
+
+// ─── Static Data ──────────────────────────────────────────────────────────────
+const INCLUDED_ACTIVITIES = [
+  "Negombo City Tour","Visit to Fish Market","Sacred city of Anuradhapura",
+  "Tour of Bawa Designed Hotel Heritance Kandalama","Sigiriya Rock Fortress",
+  "Ancient City of Polonnaruwa","Matale Heritage Centre","Temple of the Tooth Relic",
+  "Bandarawela Chapel of the Good Shepherds Convent","Demodara Nine Arch Bridge",
+  "Rawana Falls","Ruhuna University","Matara Post Office","Dutch Fort of Galle",
+  "Geoffrey Bawa's Lunuganga Country House","City Tour of Colombo",
+];
+
+const ITINERARY = [
+  { day:1, route:["Airport","Negombo"], duration:"25 minutes", img:day1Img,
+    desc:"At the airport you will be greeted by our Jetwing Representative and your chauffeur guide who will take you to the beach resort town of Negombo. Rest and recoup from any jet lag. Negombo is a buzzing hub of contrasts and cultures. If you feel like exploring, your chauffeur guide will show you around some of the most interesting sights and landmarks and perhaps take a boat ride along the Dutch canal. Or, you can relax on the most famous golden sands of Negombo beach.",
+    highlights:["Enjoy a city tour of Negombo"] },
+  { day:2, route:["Negombo","Anuradhapura","Kandalama"], duration:"4 and half hours", img:day2Img,
+    desc:"Pay an early morning visit to a 'lellama' – Negombo's bustling fish market. Watch the fishermen bring in their night's catch for sale. Leave the coast and head inland. Break your journey at Anuradhapura – the first capital of ancient Ceylon, reigning for over a thousand years. Take a walking tour with your chauffeur guide visiting the Sacred Sri Maha Bodhi, Ruwanweli seya and Mihintale. Later, arrive at Bawa's iconic landmark, Heritance Kandalama. A tranquil haven built into the rockface and surrounded by jungle, blending in perfectly.",
+    highlights:["'Lellama' Fish Market","Anuradhapura Sacred City"] },
+  { day:3, route:["Kandalama","Sigiriya","Polonnaruwa","Kandalama"], duration:"3 and half hours", img:day3Img,
+    desc:"Early morning, climb the amazing Sigiriya rock fortress – a World Heritage Site. This 5th Century marvel is an architectural masterpiece carved from a massive rock. In the afternoon, learn about the better kept ruins of ancient Ceylon at the UNESCO World Heritage City of Polonnaruwa – the medieval capital of ancient Lanka from the 11th to 13th century A.D. Take a walking tour of the ruins at Lankathilaka, Thuparamaya, Royal Palace, Rankoth Vehera and Gal Viharaya and Vatadage.",
+    highlights:["Sigiriya Rock Fortress","Polonnaruwa Heritage City"] },
+  { day:4, route:["Dambulla","Matale","Kandy"], duration:"3 hours", img:day4Img,
+    desc:"En route to Kandy, visit the Matale Heritage Centre to see the designs of Mrs. Ena de Silva – a close friend and collaborator of Geoffrey Bawa who contributed many pieces to his projects. Arrive in Kandy – eminent centre of Buddhism and the last stronghold of the Sinhalese kingdom. Pay homage to the Temple of the Tooth Relic, which houses Sri Lanka's most sacred relic – a tooth of the Lord Buddha. Visit the bustling streets and market places. Take in the views from upper Lake drive.",
+    highlights:["Matale Heritage Centre","Temple of the Tooth"] },
+  { day:5, route:["Kandy","Bandarawela","Ella"], duration:"4 and half hours", img:day5Img,
+    desc:"Enjoy a scenic drive to the hills of Bandarawela through lush tea plantations. Drop by the Chapel of the Good Shepherd's Convent – designed by Geoffrey Bawa and Ulrik Plesner. Continue to Ella – a small but popular town nestled high in the mountains and famed for its breathtaking views. Stop to admire the cascading Ravana Ella waterfall and the iconic Demodara Nine Arch Bridge. Continue to your stay for the night – the 98 Acres Resort & Spa.",
+    highlights:["Demodara Nine Arch Bridge","Rawana Falls"] },
+  { day:6, route:["Ella","Galle"], duration:"5 and half hours", img:day6Img,
+    desc:"On the way to Galle, visit two lesser known Bawa creations: the Ruhunu University Campus and the Matara Post Office. Stop for lunch at Heritance Ahungalla – another Bawa inspired design. Continue to Galle – Sri Lanka's oldest living city dotted with historic sites. A hive of activity, arts and culture it's one of the few World Heritage sites where a bustling population continues to thrive. Overnight stay at Jetwing Lighthouse – Bawa's architectural masterpiece.",
+    highlights:["Ruhuna University","Matara Post Office","Galle Fort"] },
+  { day:7, route:["Galle","Colombo"], duration:"2 and half hours", img:day7Img,
+    desc:"On your way to Colombo, take a break for an alfresco lunch at the Lunuganga Estate – Bawa's country home. Explore Colombo with your chauffeur guide: visit the Pettah market, the colonial side of Fort, the Hindu Temple at Sea Street, the Dutch Church at Wolfendal or head for the shopping malls for some bargains. Visit Bawa's residence at No. 11 for a tour and continue the evening with dinner at his former office – the Gallery Cafe, perhaps in the company of Channa Daswatte, Bawa's protege.",
+    highlights:["Lunuganga","Bawa House","Paradise Road Gallery"] },
+  { day:8, route:["Colombo","Airport"], duration:"1 hour", img:null,
+    desc:"After breakfast, transfer to the airport for your departure flight home. Take with you lasting memories of an extraordinary journey through Geoffrey Bawa's Sri Lanka.",
+    highlights:["Departure Transfer"] },
+];
+
+const FEATURED = [
+  { title:"Sigiriya Rock",          img:sigiriya,       desc:"Climb up to admire the frescoes on the rock face. Then reach the summit where 360 degree views, and timeless ruins await you." },
+  { title:"Colombo National Museum",img:colomboMuseum,  desc:"A beautiful colonial building surrounded by vast grounds, a collection of relics, artefacts and historical paraphernalia from Sri Lanka's antiquity are housed here." },
+  { title:"Demodara Bridge",        img:demodaraBridge, desc:"A colonial engineering marvel that's 24m tall and spans 91 m, the insta-famous Nine Arch Bridge sits on the Demodara loop – a must visit." },
+];
+
+// ─── Component ────────────────────────────────────────────────────────────────
+export default function CourtyardsVerandahs() {
+  const [mobileMenu,  setMobileMenu]  = useState(false);
+  const [openDays,    setOpenDays]    = useState({});
+  const [enquireOpen, setEnquireOpen] = useState(false);
+  const [submitted,   setSubmitted]   = useState(false);
+  const [scrolled,    setScrolled]    = useState(false);
+  const [form, setForm] = useState({
+    title:"", firstName:"", lastName:"", accommodationType:"",
+    kids:"", infants:"", adults:"", budget:"", additionalInfo:"",
+    email:"", contactNo:"", country:"", startDate:"", endDate:"",
+    videoChat:false, agreeTerms:false,
+  });
+
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 80);
+    window.addEventListener("scroll", fn);
+    return () => window.removeEventListener("scroll", fn);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = enquireOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [enquireOpen]);
+
+  const toggleDay  = (d) => setOpenDays(p => ({ ...p, [d]: !p[d] }));
+  const handleForm = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm(p => ({ ...p, [name]: type === "checkbox" ? checked : value }));
+  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => { setEnquireOpen(false); setSubmitted(false); }, 3000);
+  };
+
+  /* ─ shared enquire form JSX ─ */
+  const EnquireForm = () => (
+    <>
+      <div style={{background:"#fefde8",border:"1px solid #e8dfa0",borderRadius:2,padding:"12px 16px",fontSize:12,color:"#666",display:"flex",gap:10,marginBottom:20,lineHeight:1.6}}>
+        <span>ℹ️</span>
+        <span>Fill in your details and a Jetwing Travels specialist will contact you to tailor this trip.</span>
+      </div>
+      <div style={{background:"#f9f7f3",padding:"10px 14px",borderRadius:2,marginBottom:16,fontSize:12}}>
+        <strong>Itinerary: </strong>Courtyards & Verandahs – Geoffrey Bawa Architecture Tour
+      </div>
+      {/* dates */}
+      <div className="jt-g2" style={{marginBottom:14}}>
+        <div className="jt-fg"><label className="jt-fl">Start Date *</label><input className="jt-fi" type="date" name="startDate" value={form.startDate} onChange={handleForm}/></div>
+        <div className="jt-fg"><label className="jt-fl">End Date</label><input className="jt-fi" type="date" name="endDate" value={form.endDate} onChange={handleForm}/></div>
+      </div>
+      {/* name */}
+      <div className="jt-g3" style={{marginBottom:14}}>
+        <div className="jt-fg"><label className="jt-fl">Title *</label>
+          <select className="jt-fi" name="title" value={form.title} onChange={handleForm}><option value="">Select</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Dr</option></select>
+        </div>
+        <div className="jt-fg"><label className="jt-fl">First Name</label><input className="jt-fi" name="firstName" value={form.firstName} onChange={handleForm}/></div>
+        <div className="jt-fg"><label className="jt-fl">Last Name</label><input className="jt-fi" name="lastName" value={form.lastName} onChange={handleForm}/></div>
+      </div>
+      {/* contact */}
+      <div className="jt-g3" style={{marginBottom:14}}>
+        <div className="jt-fg"><label className="jt-fl">Email *</label><input className="jt-fi" type="email" name="email" value={form.email} onChange={handleForm}/></div>
+        <div className="jt-fg"><label className="jt-fl">Contact No *</label><input className="jt-fi" type="tel" name="contactNo" value={form.contactNo} onChange={handleForm}/></div>
+        <div className="jt-fg"><label className="jt-fl">Country</label>
+          <select className="jt-fi" name="country" value={form.country} onChange={handleForm}><option value="">Select</option><option>Sri Lanka</option><option>United Kingdom</option><option>United States</option><option>Australia</option><option>Germany</option><option>France</option><option>Other</option></select>
+        </div>
+      </div>
+      {/* additional */}
+      <div style={{marginBottom:14}}>
+        <label className="jt-fl">Additional Info (Optional)</label>
+        <textarea className="jt-fi" name="additionalInfo" value={form.additionalInfo} onChange={handleForm} style={{minHeight:60,resize:"vertical"}}/>
+      </div>
+      {/* video chat */}
+      <div style={{background:"#fefde8",border:"1px solid #e8dfa0",padding:14,display:"flex",alignItems:"flex-start",gap:12,marginBottom:16}}>
+        <button style={{background:"#e30079",color:"#fff",padding:"7px 12px",border:"none",fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>📹 Video chat</button>
+        <label style={{fontSize:12,color:"#555",cursor:"pointer",display:"flex",alignItems:"flex-start",gap:8}}>
+          <input type="checkbox" name="videoChat" checked={form.videoChat} onChange={handleForm} style={{marginTop:2}}/>
+          Arrange A Video Appointment. Talk To A Specialist About Your Travel Plans On A Video Call. With No Software To Download And At A Time That Suits You.
+        </label>
+      </div>
+      {/* submit */}
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
+        <label style={{fontSize:12,color:"#555",cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
+          <input type="checkbox" name="agreeTerms" checked={form.agreeTerms} onChange={handleForm}/>
+          <span><a href="#" style={{color:"#e30079",textDecoration:"none",fontSize:11}}>Privacy Policy</a> / <a href="#" style={{color:"#e30079",textDecoration:"none",fontSize:11}}>Terms And Conditions</a></span>
+        </label>
+        <button onClick={handleSubmit} disabled={!form.agreeTerms||!form.email}
+          style={{background:form.agreeTerms&&form.email?"#8c8a01":"#ccc",color:"#fff",padding:"14px 28px",border:"none",fontSize:11,fontWeight:700,letterSpacing:2,cursor:form.agreeTerms&&form.email?"pointer":"not-allowed",textTransform:"uppercase",display:"flex",alignItems:"center",gap:6,transition:"background .2s"}}>
+          Send Enquiry ▶
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div style={{fontFamily:"'Raleway',sans-serif",color:"#222",background:"#fff",minHeight:"100vh"}}>
+
+{/* ═══════════ GLOBAL CSS ══════════════════════════════════════════════════════ */}
+<style>{`
+  @import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  /* NAV */
+  .jt-nav{position:fixed;top:0;left:0;right:0;z-index:1000;transition:box-shadow .3s}
+  .jt-nav.scrolled{box-shadow:0 2px 18px rgba(0,0,0,.12)}
+  .jt-topbar{background:#fff;border-bottom:1px solid #f0ece3;padding:6px 40px;display:flex;align-items:center;justify-content:flex-end;gap:18px;font-size:12px;font-weight:500;color:#555}
+  .jt-topbar a{color:#555;text-decoration:none}
+  .jt-vc-btn-top{background:#e30079;color:#fff;padding:5px 13px;border:none;border-radius:2px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;display:flex;align-items:center;gap:5px}
+  .jt-mainbar{height:70px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #f0ece3}
+  .jt-navlinks{list-style:none;display:flex}
+  .jt-navlinks li a{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#333;text-decoration:none;padding:0 13px;text-transform:uppercase;transition:color .2s}
+  .jt-navlinks li a:hover,.jt-navlinks li a.active{color:#adab3f}
+  .jt-icon-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid #bbb;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:border-color .2s}
+  .jt-icon-btn:hover{border-color:#adab3f}
+  .jt-menu-trigger{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:2px}
+  .jt-bar{width:22px;height:2px;background:#adab3f}
+  .jt-menu-lbl{font-size:9px;letter-spacing:2.5px;font-weight:700;color:#555;text-transform:uppercase}
+
+  /* BREADCRUMB */
+  .jt-bc{display:flex;align-items:center;gap:7px;padding:14px 40px;font-size:12px;color:#888;background:#fff;border-bottom:1px solid #f0ece3}
+  .jt-bc a{color:#e30079;text-decoration:none}
+  .jt-bc-dot{width:5px;height:5px;border-radius:50%;background:#e30079;display:inline-block;flex-shrink:0}
+
+  /* LAYOUT */
+  .jt-layout{display:grid;grid-template-columns:1fr 360px;gap:48px;max-width:1280px;margin:0 auto;padding:48px 40px}
+  .jt-sidebar-sticky{position:sticky;top:144px;align-self:start}
+
+  /* TYPOGRAPHY */
+  .jt-lbl{font-size:11px;font-weight:700;letter-spacing:2px;color:#e30079;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+  .jt-dot-sm{width:8px;height:8px;border-radius:50%;background:#e30079;flex-shrink:0}
+  .jt-h1{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);font-weight:400;color:#1a1a1a;line-height:1.15;margin-bottom:22px}
+  .jt-p{font-size:15px;line-height:1.85;color:#555;margin-bottom:16px;font-weight:300}
+  .jt-h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:400;color:#1a1a1a;margin:30px 0 12px}
+  .jt-ul{list-style:none;padding:0}
+  .jt-ul li{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:#555;line-height:1.75;padding:8px 0;border-bottom:1px solid #f5f2ec;font-weight:300}
+  .jt-ul li:last-child{border-bottom:none}
+  .jt-ul-dot{width:6px;height:6px;border-radius:50%;background:#adab3f;flex-shrink:0;margin-top:8px}
+
+  /* INCLUSIONS */
+  .jt-inc{display:flex;gap:18px;align-items:flex-start;padding:20px 0;border-bottom:1px solid #f0ece3}
+  .jt-inc-ic{font-size:26px;flex-shrink:0;opacity:.75}
+  .jt-inc-t{font-size:12px;font-weight:700;letter-spacing:.8px;color:#222;margin-bottom:5px;text-transform:uppercase}
+  .jt-inc-d{font-size:13px;color:#666;line-height:1.6;font-weight:300}
+
+  /* ITINERARY */
+  .jt-itin-h{font-family:'Playfair Display',serif;font-size:34px;font-weight:400;color:#1a1a1a;margin:36px 0 6px}
+  .jt-day{border-bottom:1px solid #e8e0d0}
+  .jt-day-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 0;cursor:pointer;user-select:none}
+  .jt-day-hd:hover .jt-day-n{color:#adab3f}
+  .jt-day-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex:1}
+  .jt-day-n{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;color:#1a1a1a;min-width:70px;transition:color .2s}
+  .jt-day-pipe{width:2px;height:24px;background:#e30079;flex-shrink:0}
+  .jt-day-route{font-size:12px;font-weight:600;color:#444;display:flex;align-items:center;gap:5px;flex-wrap:wrap;letter-spacing:.3px}
+  .jt-day-arr{color:#ccc}
+  .jt-day-dur{font-size:11px;color:#aaa;margin-left:4px}
+  .jt-day-tog{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#bbb;font-weight:300;line-height:1}
+  .jt-day-body{padding-bottom:26px}
+  .jt-day-grid{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:start}
+  .jt-day-img{width:100%;height:175px;object-fit:cover;border-radius:2px;display:block}
+  .jt-hl-h{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin:14px 0 10px}
+  .jt-hl{padding:10px 0;border-bottom:1px solid #f5f2ec;font-size:13px;color:#555;font-weight:300}
+  .jt-hl:last-child{border-bottom:none}
+
+  /* MAP + SIDEBAR */
+  .jt-map-box{border:1px solid #e0dac8;border-radius:2px;overflow:hidden;margin-bottom:14px}
+  .jt-map-inner{height:310px;background:linear-gradient(145deg,#d9ead3,#93c47d33,#b6d7a8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+  .jt-enq-btn{display:block;width:100%;background:#8c8a01;color:#fff;text-align:center;padding:16px;font-size:11px;font-weight:700;letter-spacing:2px;border:none;cursor:pointer;transition:background .2s;margin-bottom:18px;text-transform:uppercase}
+  .jt-enq-btn:hover{background:#737101}
+  .jt-spec{background:#fff;border:1px solid #e0dac8;border-radius:2px;padding:24px}
+  .jt-spec h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:#1a1a1a;margin-bottom:16px;line-height:1.3}
+  .jt-adv-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .jt-adv-img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #e0dac8}
+  .jt-adv-n{font-size:13px;font-weight:700;color:#222}
+  .jt-adv-t{font-size:11px;color:#999;margin-top:2px}
+  .jt-ct-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .jt-ct-icon{width:36px;height:36px;border-radius:50%;border:1.5px solid #e30079;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .jt-ct-lbl{font-size:10px;color:#bbb;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+  .jt-ct-val{font-size:12px;font-weight:600;color:#e30079;text-decoration:none}
+  .jt-ct-val:hover{color:#c10069}
+
+  /* FEATURED */
+  .jt-feat{background:#fafaf7;padding:60px 40px}
+  .jt-feat-inner{max-width:1280px;margin:0 auto;text-align:center}
+  .jt-feat-lbl{font-size:11px;font-weight:700;letter-spacing:3px;color:#e30079;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+  .jt-feat-h{font-family:'Playfair Display',serif;font-size:34px;font-weight:400;color:#1a1a1a;margin-bottom:4px}
+  .jt-feat-sub{font-size:13px;color:#aaa;margin-bottom:34px;font-style:italic}
+  .jt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .jt-card{background:#fff;border:1px solid #eee;border-radius:2px;overflow:hidden;text-align:left;transition:box-shadow .3s}
+  .jt-card:hover{box-shadow:0 8px 28px rgba(0,0,0,.1)}
+  .jt-card img{width:100%;height:230px;object-fit:cover;display:block}
+  .jt-card-body{padding:22px}
+  .jt-card-h{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:#1a1a1a;margin-bottom:10px}
+  .jt-card-p{font-size:13px;color:#666;line-height:1.7;font-weight:300}
+
+  /* GALLERY */
+  .jt-gal{max-width:1280px;margin:0 auto 56px;padding:0 40px}
+  .jt-gal-lbl{font-size:11px;font-weight:700;letter-spacing:3px;color:#e30079;display:flex;align-items:center;gap:8px;margin:36px 0 14px}
+  .jt-gal-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:215px 215px;gap:4px;border-radius:2px;overflow:hidden;position:relative}
+  .jt-gal-grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .jt-gal-main{grid-row:1/3}
+  .jt-see-all{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:8px 14px;font-size:11px;font-weight:600;letter-spacing:1px;border:none;cursor:pointer;border-radius:2px}
+
+  /* TAILOR */
+  .jt-tailor{background:#f5f2ec;padding:60px 40px}
+  .jt-tailor-inner{max-width:1280px;margin:0 auto;text-align:center}
+  .jt-tailor-h{font-family:'Playfair Display',serif;font-size:38px;font-weight:400;color:#1a1a1a;margin-bottom:6px}
+  .jt-tailor-sub{font-size:13px;color:#aaa;margin-bottom:38px;font-style:italic}
+  .jt-tailor-grid{display:grid;grid-template-columns:1fr 320px;gap:30px;text-align:left}
+  .jt-form-box{background:#fff;border:1px solid #e0dac8;padding:30px;margin-bottom:22px}
+  .jt-form-tit{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#333;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:18px;text-transform:uppercase}
+  /* shared form grid classes */
+  .jt-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .jt-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .jt-g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+  .jt-fg{display:flex;flex-direction:column;gap:5px}
+  .jt-fl{font-size:11px;color:#999;letter-spacing:.3px}
+  .jt-fi{border:none;border-bottom:1.5px solid #ddd;padding:8px 0;font-size:13px;font-family:'Raleway',sans-serif;color:#333;outline:none;background:transparent;transition:border-color .2s;width:100%}
+  .jt-fi:focus{border-color:#adab3f}
+
+  /* MODAL */
+  .jt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+  .jt-modal{background:#fff;max-width:740px;width:100%;border-radius:3px;margin:auto}
+  .jt-modal-hd{background:#8c8a01;color:#fff;padding:20px 28px;display:flex;align-items:center;justify-content:space-between}
+  .jt-modal-hd h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:400}
+  .jt-modal-cls{background:none;border:none;color:#fff;font-size:28px;cursor:pointer;line-height:1}
+  .jt-modal-body{padding:26px}
+  .jt-success-wrap{text-align:center;padding:40px}
+
+  /* FAB */
+  .jt-fab{position:fixed;bottom:88px;right:22px;width:52px;height:52px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:999;box-shadow:0 4px 14px rgba(37,211,102,.4)}
+  .jt-fab svg{width:26px;height:26px;fill:#fff}
+
+  /* FOOTER */
+  .jt-footer{background:#1a1a1a;color:#777;padding:26px 40px;font-size:12px;text-align:center}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .jt-topbar,.jt-navlinks,.jt-icon-btn{display:none}
+    .jt-mainbar{padding:0 20px}
+    .jt-bc{padding:12px 20px}
+    .jt-layout{grid-template-columns:1fr;padding:22px 20px;gap:32px}
+    .jt-sidebar-sticky{position:static}
+    .jt-feat{padding:40px 20px}
+    .jt-cards{grid-template-columns:1fr}
+    .jt-gal{padding:0 20px}
+    .jt-gal-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+    .jt-gal-main{grid-row:auto;grid-column:1/3}
+    .jt-tailor{padding:40px 20px}
+    .jt-tailor-grid{grid-template-columns:1fr}
+    .jt-day-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .jt-g2,.jt-g3,.jt-g4{grid-template-columns:1fr}
+    .jt-gal-grid{grid-template-columns:1fr}
+    .jt-gal-main{grid-column:auto}
+  }
+`}</style>
+
+{/* ═══════════ HEADER ══════════════════════════════════════════════════════════ */}
+<nav className={`jt-nav${scrolled?" scrolled":""}`}>
+  <div className="jt-topbar">
+    <span>Email: <a href="mailto:inquiries@jetwingtravels.com">inquiries@jetwingtravels.com</a></span>
+    <span style={{color:"#ddd"}}>|</span>
+    <span>📞 Call Us</span>
+    <button className="jt-vc-btn-top">📹 Video Chat</button>
+  </div>
+  <div className="jt-mainbar">
+    {/* Logo */}
+    <div>
+      <div style={{display:"flex",alignItems:"baseline",gap:3}}>
+        <span style={{fontFamily:"'Playfair Display',serif",fontSize:27,fontWeight:400,color:"#1a1a1a"}}>
+          jet<span style={{color:"#f4a800",fontWeight:700}}>wing</span>
+        </span>
+        <span style={{fontFamily:"'Raleway',sans-serif",fontSize:21,fontWeight:800,color:"#e30079",letterSpacing:4,marginLeft:4}}>TRAVELS</span>
+      </div>
+      <div style={{fontFamily:"'Raleway',sans-serif",fontSize:9,letterSpacing:4,color:"#aaa",marginTop:1}}>SRI LANKA</div>
+    </div>
+    {/* Nav */}
+    <ul className="jt-navlinks">
+      {["HOME","ABOUT US","DESTINATIONS","EXPERIENCES","TOURS","CONTACT US"].map(l=>(
+        <li key={l}><a href={l==="CONTACT US"?"#enquire":"#"}
+          className={l==="EXPERIENCES"?"active":""}
+          onClick={l==="CONTACT US"?(e)=>{e.preventDefault();setEnquireOpen(true)}:undefined}
+        >{l}</a></li>
+      ))}
+    </ul>
+    {/* Icons */}
+    <div style={{display:"flex",alignItems:"center",gap:8}}>
+      <button className="jt-icon-btn" title="Home">🏠</button>
+      <button className="jt-icon-btn" title="Search">🔍</button>
+      <button className="jt-menu-trigger" onClick={()=>setMobileMenu(p=>!p)}>
+        <div className="jt-bar"/><div className="jt-bar"/><div className="jt-bar"/>
+        <span className="jt-menu-lbl">MENU</span>
+      </button>
+    </div>
+  </div>
+  {/* Mobile menu */}
+  {mobileMenu&&(
+    <div style={{background:"#fff",borderTop:"1px solid #f0ece3",padding:"18px 24px",display:"flex",flexDirection:"column",gap:14}}>
+      {["HOME","ABOUT US","DESTINATIONS","EXPERIENCES","TOURS","CONTACT US"].map(l=>(
+        <a key={l} href="#" style={{fontWeight:700,fontSize:12,letterSpacing:2,color:"#333",textDecoration:"none",textTransform:"uppercase"}}
+          onClick={l==="CONTACT US"?(e)=>{e.preventDefault();setEnquireOpen(true);setMobileMenu(false)}:()=>setMobileMenu(false)}
+        >{l}</a>
+      ))}
+    </div>
+  )}
+</nav>
+
+{/* ═══════════ HERO ════════════════════════════════════════════════════════════ */}
+<div style={{position:"relative",height:"100vh",minHeight:500,marginTop:113,overflow:"hidden"}}>
+  <img src={headBanner} alt="Courtyards & Verandahs" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+  <div style={{position:"absolute",inset:0,background:"linear-gradient(to bottom,rgba(0,0,0,.32) 0%,rgba(0,0,0,.04) 55%,rgba(0,0,0,.38) 100%)"}}/>
+  <div style={{position:"absolute",bottom:72,left:60,zIndex:2,color:"#fff"}}>
+    <div style={{fontFamily:"'Raleway',sans-serif",fontSize:11,letterSpacing:4,opacity:.8,marginBottom:8,fontWeight:700}}>AUTHENTIC CEYLON</div>
+    <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:"clamp(30px,5vw,60px)",fontWeight:400,lineHeight:1.1,textShadow:"0 2px 22px rgba(0,0,0,.45)",maxWidth:640}}>
+      Courtyards & Verandahs
+    </h1>
+    <p style={{fontFamily:"'Raleway',sans-serif",fontSize:13,opacity:.8,marginTop:8,letterSpacing:.8,fontWeight:300}}>Geoffrey Bawa Architecture Tour in Sri Lanka</p>
+  </div>
+  <div style={{position:"absolute",right:24,top:"50%",transform:"translateY(-50%)",writingMode:"vertical-rl",color:"#fff",fontSize:10,letterSpacing:4,opacity:.6,fontWeight:700}}>SCROLL ↓</div>
+</div>
+
+{/* ═══════════ BREADCRUMB ══════════════════════════════════════════════════════ */}
+<div className="jt-bc">
+  <span>🏠</span><span className="jt-bc-dot"/><a href="#">Tours</a><span className="jt-bc-dot"/>
+  <span>Courtyards & Verandahs – Geoffrey Bawa Architecture Tour In Sri Lanka</span>
+</div>
+
+{/* ═══════════ MAIN LAYOUT ═════════════════════════════════════════════════════ */}
+<div className="jt-layout">
+
+  {/* LEFT */}
+  <div>
+    <div className="jt-lbl"><span className="jt-dot-sm"/>Authentic Ceylon</div>
+    <h1 className="jt-h1">Courtyards & Verandahs –<br/>Geoffrey Bawa Architecture Tour in Sri Lanka</h1>
+    <p className="jt-p">Sri Lanka's most renowned architect Geoffrey Bawa redefined and influenced South-East Asian architecture. This tour is dedicated to his creative genius and you will visit and stay at places he conceptualised or inspired.</p>
+    <p className="jt-p">Begin your journey with two nights in the cultural triangle at one of Bawa's iconic hotels, then travel far south for a night up in the mountains of Ella before arriving for a night on the coast of Galle at one of the most iconic of Bawa's creations.</p>
+
+    <h2 className="jt-h2">Why You'll Love this Geoffrey Bawa Tour Package</h2>
+    <ul className="jt-ul">
+      {["Embark on a journey through the heart of Sri Lanka, exploring charming courtyards and verandahs that resonate with the island's rich history, offering an authentic cultural immersion.",
+        "Indulge in breathtaking landscapes and serene retreats that redefine relaxation. From lush tea plantations to historic estates, each moment promises awe-inspiring beauty and tranquility.",
+        "Experience the warmth of personalized hospitality at every stop. Our curated itinerary ensures you not only witness the beauty of Sri Lanka but also connect with its people on a personal level.",
+        "Delight your taste buds with a gastronomic journey. From traditional Sri Lankan delicacies to gourmet experiences, this trip is a feast for those who savor the fusion of flavors.",
+      ].map((t,i)=><li key={i}><span className="jt-ul-dot"/>{t}</li>)}
+    </ul>
+
+    <h2 className="jt-h2">Is This Trip Right For You?</h2>
+    <ul className="jt-ul">
+      {["If you crave an authentic cultural experience, this trip is tailored for you. Immerse yourself in the traditions, arts and lifestyles that make Sri Lanka a cultural gem.",
+        "Ideal for those seeking a balance between exploration and relaxation. While there are enriching activities, the trip allows ample time for you to unwind at your own pace.",
+        "If capturing moments is your passion, this itinerary unfolds a photographer's dream. From ancient architecture to vibrant landscapes, every frame tells a story of Sri Lanka's captivating beauty.",
+        "If your travel style involves staying in distinctive accommodations, from historic mansions to boutique hotels, this journey promises a blend of comfort and uniqueness.",
+      ].map((t,i)=><li key={i}><span className="jt-ul-dot"/>{t}</li>)}
+    </ul>
+
+    {/* Inclusions */}
+    <h2 className="jt-h2">Inclusions</h2>
+    {[{icon:"🍽️",t:"Meals",d:"Tailored to Your Preference"},{icon:"🚗",t:"Transport",d:"Private Air-Conditioned Vehicle for Transfers and Sightseeing"},{icon:"🛏️",t:"Accommodation",d:"Hotel (7 nights)"}].map(i=>(
+      <div key={i.t} className="jt-inc"><div className="jt-inc-ic">{i.icon}</div><div><div className="jt-inc-t">{i.t}</div><div className="jt-inc-d">{i.d}</div></div></div>
+    ))}
+    <div className="jt-inc">
+      <div className="jt-inc-ic">🎫</div>
+      <div>
+        <div className="jt-inc-t">Included Activities</div>
+        <ul className="jt-ul" style={{marginTop:10}}>
+          {INCLUDED_ACTIVITIES.map(a=><li key={a}><span className="jt-ul-dot"/>{a}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    {/* Itinerary */}
+    <h2 className="jt-itin-h">Itinerary</h2>
+    {ITINERARY.map(item=>(
+      <div key={item.day} className="jt-day">
+        <div className="jt-day-hd" onClick={()=>toggleDay(item.day)} role="button" tabIndex={0} onKeyDown={e=>e.key==="Enter"&&toggleDay(item.day)}>
+          <div className="jt-day-left">
+            <span className="jt-day-n">Day {item.day}</span>
+            <div className="jt-day-pipe"/>
+            <div className="jt-day-route">
+              {item.route.map((s,i)=><span key={s}>{i>0&&<span className="jt-day-arr"> › </span>}{s}</span>)}
+              <span className="jt-day-dur">🚗 {item.duration}</span>
+            </div>
+          </div>
+          <div className="jt-day-tog">{openDays[item.day]?"−":"+"}</div>
+        </div>
+        {openDays[item.day]&&(
+          <div className="jt-day-body">
+            <div className={item.img?"jt-day-grid":""}>
+              {item.img&&<img src={item.img} alt={`Day ${item.day}`} className="jt-day-img"/>}
+              <div>
+                <p className="jt-p">{item.desc}</p>
+                <h3 className="jt-hl-h">Highlights</h3>
+                {item.highlights.map(h=><div key={h} className="jt-hl">{h}</div>)}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+
+  {/* SIDEBAR */}
+  <div className="jt-sidebar-sticky">
+    <div className="jt-map-box">
+      <div className="jt-map-inner">
+        <div style={{fontSize:38}}>🗺️</div>
+        <div style={{fontWeight:700,fontSize:13,color:"#2d4a1e"}}>Tour Route</div>
+        <div style={{background:"#fff",borderRadius:4,padding:"7px 14px",boxShadow:"0 2px 8px rgba(0,0,0,.1)",fontSize:11,fontWeight:700,color:"#333"}}>🚗 19 hr 20 min · 911 km</div>
+        <div style={{fontSize:11,color:"#456",lineHeight:1.8,fontWeight:300}}>Negombo → Anuradhapura<br/>→ Kandalama → Kandy<br/>→ Ella → Galle → Colombo</div>
+      </div>
+    </div>
+    <button className="jt-enq-btn" onClick={()=>setEnquireOpen(true)}>ENQUIRE NOW ▶</button>
+    <div className="jt-spec">
+      <h3>Speak to a Travel Specialist</h3>
+      <div className="jt-adv-row">
+        <img src={speakerImg} alt="Advisor" className="jt-adv-img"/>
+        <div><div className="jt-adv-n">Let's Talk</div><div className="jt-adv-t">Jetwing Travels Tour Advisor</div></div>
+      </div>
+      <div className="jt-ct-row"><div className="jt-ct-icon">📞</div><div><div className="jt-ct-lbl">Contact Number</div><a href="tel:+94777265746" className="jt-ct-val">+94 77 726 5746</a></div></div>
+      <div className="jt-ct-row"><div className="jt-ct-icon">✉️</div><div><div className="jt-ct-lbl">Email</div><a href="mailto:inquiries@jetwingtravels.com" className="jt-ct-val" style={{fontSize:11}}>inquiries@jetwingtravels.com</a></div></div>
+    </div>
+  </div>
+</div>
+
+{/* ═══════════ FEATURED ════════════════════════════════════════════════════════ */}
+<div className="jt-feat">
+  <div className="jt-feat-inner">
+    <div className="jt-feat-lbl"><span className="jt-dot-sm"/>Unveiling Unparalleled Journeys</div>
+    <h2 className="jt-feat-h">Featured Experience</h2>
+    <p className="jt-feat-sub">Embrace Extraordinary Adventures</p>
+    <div className="jt-cards">
+      {FEATURED.map(f=>(
+        <div key={f.title} className="jt-card">
+          <img src={f.img} alt={f.title}/>
+          <div className="jt-card-body"><h3 className="jt-card-h">{f.title}</h3><p className="jt-card-p">{f.desc}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+{/* ═══════════ GALLERY ═════════════════════════════════════════════════════════ */}
+<div className="jt-gal">
+  <div className="jt-gal-lbl"><span className="jt-dot-sm"/>Gallery</div>
+  <div className="jt-gal-grid">
+    <div className="jt-gal-main"><img src={imager07} alt="Gallery main"/></div>
+    <div><img src={imager02} alt="Gallery 2"/></div>
+    <div><img src={imager03} alt="Gallery 3"/></div>
+    <div><img src={imager04} alt="Gallery 4"/></div>
+    <div><img src={imager05} alt="Gallery 5"/></div>
+    <button className="jt-see-all">📸 See all photos</button>
+  </div>
+</div>
+
+{/* ═══════════ TAILOR / FULL FORM ══════════════════════════════════════════════ */}
+<div className="jt-tailor" id="enquire">
+  <div className="jt-tailor-inner">
+    <div className="jt-feat-lbl" style={{justifyContent:"center"}}><span className="jt-dot-sm"/>Your Journey Starts Here</div>
+    <h2 className="jt-tailor-h">Tailor Your Dream Sri Lankan Adventure</h2>
+    <p className="jt-tailor-sub">Fill out your details</p>
+    <div className="jt-tailor-grid">
+      {/* FORM */}
+      <div>
+        {/* Travel plans */}
+        <div className="jt-form-box">
+          <div className="jt-form-tit">Your Travel Plans</div>
+          <div style={{marginBottom:14}}>
+            <label className="jt-fl">Itinerary</label>
+            <input className="jt-fi" value="Courtyards & Verandahs – Geoffrey Bawa Architecture Tour" readOnly/>
+          </div>
+          <div className="jt-g2">
+            <div className="jt-fg"><label className="jt-fl">Start Date *</label><input className="jt-fi" type="date" name="startDate" value={form.startDate} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">End Date</label><input className="jt-fi" type="date" name="endDate" value={form.endDate} onChange={handleForm}/></div>
+          </div>
+        </div>
+        {/* Your details */}
+        <div className="jt-form-box">
+          <div className="jt-form-tit">Your Details</div>
+          <div style={{background:"#fefde8",border:"1px solid #e8dfa0",borderRadius:2,padding:"12px 16px",fontSize:12,color:"#666",display:"flex",gap:10,marginBottom:18,lineHeight:1.6}}>
+            <span>ℹ️</span>
+            <span>You are just a step away from being connected with a local expert and receiving a personalized trip idea for your dream trip. Just fill in your contact details.</span>
+          </div>
+          <div className="jt-g3" style={{marginBottom:14}}>
+            <div className="jt-fg"><label className="jt-fl">Title *</label>
+              <select className="jt-fi" name="title" value={form.title} onChange={handleForm}><option value="">Select</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Dr</option></select>
+            </div>
+            <div className="jt-fg"><label className="jt-fl">First Name</label><input className="jt-fi" name="firstName" value={form.firstName} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">Last Name</label><input className="jt-fi" name="lastName" value={form.lastName} onChange={handleForm}/></div>
+          </div>
+          <div className="jt-g2" style={{marginBottom:14}}>
+            <div className="jt-fg"><label className="jt-fl">Accommodation Type</label>
+              <select className="jt-fi" name="accommodationType" value={form.accommodationType} onChange={handleForm}><option value="">Select</option><option>Luxury</option><option>Superior</option><option>Standard</option><option>Budget</option></select>
+            </div>
+            <div className="jt-fg"><label className="jt-fl">Budget?</label>
+              <select className="jt-fi" name="budget" value={form.budget} onChange={handleForm}><option value="">Select</option><option>Under $1,000</option><option>$1,000–$3,000</option><option>$3,000–$5,000</option><option>$5,000+</option></select>
+            </div>
+          </div>
+          <div className="jt-g3" style={{marginBottom:14}}>
+            <div className="jt-fg"><label className="jt-fl">No. Kids (0-11)</label><input className="jt-fi" type="number" min="0" name="kids" value={form.kids} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">No. Infants</label><input className="jt-fi" type="number" min="0" name="infants" value={form.infants} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">No. Adults</label><input className="jt-fi" type="number" min="1" name="adults" value={form.adults} onChange={handleForm}/></div>
+          </div>
+          <div style={{marginBottom:14}}>
+            <label className="jt-fl">Additional Info (Optional)</label>
+            <textarea className="jt-fi" name="additionalInfo" value={form.additionalInfo} onChange={handleForm} style={{minHeight:60,resize:"vertical"}}/>
+          </div>
+          <div className="jt-g3" style={{marginBottom:14}}>
+            <div className="jt-fg"><label className="jt-fl">Email *</label><input className="jt-fi" type="email" name="email" value={form.email} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">Contact No *</label><input className="jt-fi" type="tel" name="contactNo" value={form.contactNo} onChange={handleForm}/></div>
+            <div className="jt-fg"><label className="jt-fl">Country</label>
+              <select className="jt-fi" name="country" value={form.country} onChange={handleForm}><option value="">Select</option><option>Sri Lanka</option><option>United Kingdom</option><option>United States</option><option>Australia</option><option>Germany</option><option>France</option><option>Other</option></select>
+            </div>
+          </div>
+          <div style={{background:"#fefde8",border:"1px solid #e8dfa0",padding:14,display:"flex",alignItems:"flex-start",gap:12,marginBottom:16}}>
+            <button style={{background:"#e30079",color:"#fff",padding:"7px 12px",border:"none",fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>📹 Video chat</button>
+            <label style={{fontSize:12,color:"#555",cursor:"pointer",display:"flex",alignItems:"flex-start",gap:8}}>
+              <input type="checkbox" name="videoChat" checked={form.videoChat} onChange={handleForm} style={{marginTop:2}}/>
+              Arrange A Video Appointment. Talk To A Specialist About Your Travel Plans On A Video Call. With No Software To Download And At A Time That Suits You.
+            </label>
+          </div>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
+            <label style={{fontSize:12,color:"#555",cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
+              <input type="checkbox" name="agreeTerms" checked={form.agreeTerms} onChange={handleForm}/>
+              <span><a href="#" style={{color:"#e30079",textDecoration:"none",fontSize:11}}>Privacy Policy</a> / <a href="#" style={{color:"#e30079",textDecoration:"none",fontSize:11}}>Terms And Conditions</a></span>
+            </label>
+            <button onClick={handleSubmit} disabled={!form.agreeTerms||!form.email}
+              style={{background:form.agreeTerms&&form.email?"#8c8a01":"#bbb",color:"#fff",padding:"14px 28px",border:"none",fontSize:11,fontWeight:700,letterSpacing:2,cursor:form.agreeTerms&&form.email?"pointer":"not-allowed",textTransform:"uppercase",transition:"background .2s"}}>
+              Send Enquiry ▶
+            </button>
+          </div>
+        </div>
+      </div>
+      {/* SIDEBAR specialist */}
+      <div>
+        <div className="jt-spec">
+          <h3>Speak to a Travel Specialist</h3>
+          <div className="jt-adv-row">
+            <img src={speakerImg} alt="Advisor" className="jt-adv-img"/>
+            <div><div className="jt-adv-n">Let's Talk</div><div className="jt-adv-t">Jetwing Travels Tour Advisor</div></div>
+          </div>
+          <div className="jt-ct-row"><div className="jt-ct-icon">📞</div><div><div className="jt-ct-lbl">Contact Number</div><a href="tel:+94777265746" className="jt-ct-val">+94 77 726 5746</a></div></div>
+          <div className="jt-ct-row"><div className="jt-ct-icon">✉️</div><div><div className="jt-ct-lbl">Email</div><a href="mailto:inquiries@jetwingtravels.com" className="jt-ct-val" style={{fontSize:11}}>inquiries@jetwingtravels.com</a></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{/* ═══════════ ENQUIRE MODAL ════════════════════════════════════════════════════ */}
+{enquireOpen&&(
+  <div className="jt-overlay" onClick={e=>e.target===e.currentTarget&&setEnquireOpen(false)}>
+    <div className="jt-modal">
+      <div className="jt-modal-hd">
+        <h3>Contact Us – Enquire Now</h3>
+        <button className="jt-modal-cls" onClick={()=>setEnquireOpen(false)}>×</button>
+      </div>
+      <div className="jt-modal-body">
+        {submitted?(
+          <div className="jt-success-wrap">
+            <div style={{fontSize:56,marginBottom:14}}>✅</div>
+            <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:28,color:"#8c8a01",marginBottom:10}}>Enquiry Sent!</h3>
+            <p style={{fontSize:14,color:"#666"}}>Thank you. Our travel specialist will contact you shortly.</p>
+          </div>
+        ):(
+          <EnquireForm/>
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+{/* ═══════════ WHATSAPP FAB ═════════════════════════════════════════════════════ */}
+<div className="jt-fab" onClick={()=>window.open("https://wa.me/94777265746","_blank")}>
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</div>
+
+{/* ═══════════ FOOTER ══════════════════════════════════════════════════════════ */}
+<footer className="jt-footer">
+  <div style={{fontFamily:"'Playfair Display',serif",fontSize:20,color:"#fff",marginBottom:6}}>
+    jet<span style={{color:"#f4a800",fontWeight:700}}>wing</span>
+    <span style={{color:"#e30079",fontWeight:700,letterSpacing:3,marginLeft:4}}>TRAVELS</span>
+  </div>
+  <div>© 2024 Jetwing Travels (Pvt) Ltd. All rights reserved.</div>
+  <div style={{marginTop:5}}>inquiries@jetwingtravels.com | +94 77 726 5746</div>
+</footer>
+
+    </div>
+  );
+}

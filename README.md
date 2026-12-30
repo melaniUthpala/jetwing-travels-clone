@@ -1,86 +1,49 @@
-# Jetwing Travels Clone — React + Tailwind CSS
+# Jetwing Travels — Travel & Tourism Website
 
-A high-fidelity clone of [jetwingtravels.com](https://jetwingtravels.com) built with React + Vite + Tailwind CSS.
+A responsive travel and tourism website concept inspired by Jetwing Travels. The interface is built with reusable React components and Tailwind CSS, with sections for destinations, tours, hotels, promotions, testimonials, and travel content.
 
----
+## Live Demo
 
-## 🚀 Quick Start
+[View the Travel & Tourism website](https://my-react-tailwind.web.app)
+
+## Features
+
+- Responsive navigation with a mobile menu
+- Hero section with slideshow and calls to action
+- Travel journeys and destination sections
+- Featured tours and hotel sections
+- Promotions and enquiry form UI
+- Testimonials and blog sections
+- Reusable, component-based page structure
+
+## Technology Stack
+
+- React
+- Vite
+- Tailwind CSS
+- JavaScript
+
+## Run Locally
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start development server
 npm run dev
-
-# 3. Open browser
-# http://localhost:5173
 ```
 
----
+Open the local URL printed by Vite (usually [http://localhost:5173](http://localhost:5173)).
 
-## 📂 Project Structure
-
-```
-src/
-├── components/
-│   ├── Header.jsx          ← Sticky nav with scroll effect + mobile menu
-│   ├── Hero.jsx            ← Auto-slideshow hero with CTA buttons
-│   ├── About.jsx           ← About section with stats icons
-│   ├── Journeys.jsx        ← Journey type grid (8 cards)
-│   ├── Destinations.jsx    ← Filterable destinations grid
-│   ├── Tours.jsx           ← Featured tours cards
-│   ├── Hotels.jsx          ← Featured hotels grid
-│   ├── Promotions.jsx      ← Promotions + enquiry form
-│   ├── Testimonials.jsx    ← Rotating testimonials slider
-│   ├── Blog.jsx            ← Blog posts grid
-│   └── Footer.jsx          ← Full footer with newsletter
-│
-├── data/
-│   ├── journeysData.js
-│   ├── destinationsData.js
-│   ├── toursData.js
-│   ├── hotelsData.js
-│   ├── promotionsData.js
-│   ├── blogsData.js
-│   └── testimonialsData.js
-│
-├── App.jsx                 ← Assembles all components
-├── index.css               ← Tailwind + custom styles
-└── main.jsx                ← Entry point
-```
-
----
-
-## 🎨 Design System
-
-| Token | Value |
-|-------|-------|
-| `jetPrimary` | `#C8902A` (gold) |
-| `jetDark` | `#1a1a1a` |
-| `jetGray` | `#333333` |
-| `jetLight` | `#f8f5f0` |
-| `jetGreen` | `#2a6049` |
-| Font Display | Playfair Display |
-| Font Body | Raleway |
-
----
-
-## 📦 Build for Production
+## Production Build
 
 ```bash
 npm run build
 ```
 
-Output goes to `dist/` folder — ready to deploy on Netlify, Vercel, or any static host.
+The production build is generated in the `dist/` directory.
+
+## Deployment
+
+The project can be deployed to a static hosting provider such as Firebase Hosting, Netlify, or Vercel.
 
 ---
 
-## 🌐 Deploy to Netlify
-
-1. Run `npm run build`
-2. Drag & drop the `dist/` folder to [netlify.com/drop](https://netlify.com/drop)
-
----
-
-*Images are loaded directly from jetwingtravels.com CDN. Replace with local assets for production use.*
+**Note:** This is an independent portfolio project and is not affiliated with or endorsed by Jetwing Travels.
